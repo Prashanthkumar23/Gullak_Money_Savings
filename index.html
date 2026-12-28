@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f7a5a">
+<title>Savings Gullak</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Hind:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}
+/* layout: login card, then jar+stats beside calendar; one column on phones */
+:root{--bg:#eef5f1;--card:#fff;--ink:#12352c;--mute:#5c766d;--line:#d5e5dd;--green:#0f7a5a;--on:#fff;--gold:#f2a51a;--soft:#e2f2ea;--bad:#b3362b}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1c17;--card:#152a23;--ink:#e8f5ee;--mute:#94b3a6;--line:#27433a;--green:#3cc795;--on:#06231a;--gold:#ffbd3d;--soft:#1d3a30;--bad:#ff8a7d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1c17;--card:#152a23;--ink:#e8f5ee;--mute:#94b3a6;--line:#27433a;--green:#3cc795;--on:#06231a;--gold:#ffbd3d;--soft:#1d3a30;--bad:#ff8a7d;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Hind,system-ui,sans-serif}
+.wrap{max-width:940px;margin:auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,.big{font-family:'Baloo 2',system-ui,sans-serif;margin:0;line-height:1.2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;animation:up .5s ease both;min-width:0}
+@keyframes up{from{transform:translateY(14px);opacity:.3}}
+button,input{font:inherit;color:inherit;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 14px}
+input{width:100%;margin:4px 0 12px}
+label{font-weight:600;font-size:14px}
+button{cursor:pointer;font-weight:600;transition:transform .15s,background .2s}
+button:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{background:var(--green);color:var(--on);border-color:var(--green)}
+.login{max-width:380px;margin:5vh auto;text-align:center}
+.login form{text-align:left;margin-top:16px}.login .go{width:100%}
+.coin{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--gold);color:#3b2600;font:800 40px 'Baloo 2',sans-serif;animation:spin 3s ease-in-out infinite}
+@keyframes spin{50%{transform:rotateY(180deg) translateY(-8px)}}
+.err{color:var(--bad);min-height:1.5em;margin:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.quote{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--soft);margin-bottom:14px}
+#qt{font:600 19px/1.4 'Baloo 2',sans-serif;transition:opacity .3s}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:14px;min-width:0}
+.jar{display:block;margin:6px auto;width:150px}
+#fill{transition:y 1s cubic-bezier(.3,1.4,.5,1),height 1s cubic-bezier(.3,1.4,.5,1)}
+.center{text-align:center}.big{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mute{color:var(--mute);font-size:14px;margin:4px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stats div{background:var(--soft);border-radius:12px;padding:8px 4px;text-align:center}
+.stats b{display:block;font:800 18px 'Baloo 2',sans-serif;overflow-wrap:anywhere}.stats span{font-size:12px;color:var(--mute)}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.cal small{color:var(--mute);font-weight:600}
+.cal button{padding:2px 0;height:52px;line-height:1.15;font-variant-numeric:tabular-nums;overflow:hidden}
+.cal button em{display:block;font:600 11px Hind,sans-serif;font-style:normal;min-height:13px}
+.cal .saved{background:var(--green);border-color:var(--green);color:var(--on);animation:pop .4s ease}
+.cal .today{border:2px solid var(--gold)}
+.cal button:disabled{opacity:.35;cursor:default;transform:none}
+@keyframes pop{50%{transform:scale(1.12)}}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;width:min(340px,92vw);padding:18px}
+dialog[open]{animation:up .25s ease}
+dialog::backdrop{background:#0008}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.row button{flex:1}
+.fall{position:fixed;top:-30px;font-size:22px;pointer-events:none;animation:fall 1.8s ease-in forwards;z-index:20;width:16px;height:16px;border-radius:50%;background:var(--gold)}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main id="app">
+  <header><h2>Savings Gullak</h2></header>
+  <p class="err" id="serr" role="alert"></p>
+  <div class="grid">
+    <div class="stack">
+      <section class="card center">
+        <h2 id="gname"></h2>
+        <svg class="jar" viewBox="0 0 120 150" aria-hidden="true">
+          <clipPath id="c"><path d="M35 22h50v10c18 8 25 20 25 38v48c0 18-10 26-28 26H38c-18 0-28-8-28-26V70c0-18 7-30 25-38z"/></clipPath>
+          <rect id="fill" clip-path="url(#c)" x="0" y="145" width="120" height="0" style="fill:var(--gold)"/>
+          <path d="M35 22h50v10c18 8 25 20 25 38v48c0 18-10 26-28 26H38c-18 0-28-8-28-26V70c0-18 7-30 25-38z" fill="none" style="stroke:var(--ink)" stroke-width="4"/>
+          <rect x="30" y="8" width="60" height="14" rx="6" style="fill:var(--green)"/>
+        </svg>
+        <div class="big" id="total"></div>
+        <p class="mute" id="left"></p>
+        <div class="stats"><div><b id="streak"></b><span>day streak</span></div><div><b id="month"></b><span>ee nela</span></div><div><b id="days"></b><span>saved days</span></div></div>
+        <p><button id="gbtn">Goal marchandi</button></p>
+      </section>
+    </div>
+    <section class="card">
+      <div class="mhead"><button id="prev" aria-label="Previous month">‹</button><h2 id="mt"></h2><button id="next" aria-label="Next month">›</button></div>
+      <div class="cal" id="cal"></div>
+      <p class="mute center">Date meeda tap chesi aa roju save chesina amount add cheyandi.</p>
+    </section>
+  </div>
+</main>
+</div>
+
+<dialog id="ed"><h2 id="edt"></h2>
+  <form id="eform">
+    <label for="amt">Aa roju motham savings (₹)</label><input id="amt" type="number" min="0" max="10000000" step="1" inputmode="numeric">
+    <div class="row"><button type="button" data-add="50">+50</button><button type="button" data-add="100">+100</button><button type="button" data-add="500">+500</button></div>
+    <div class="row"><button type="button" data-close>Cancel</button><button type="button" id="del">Remove</button><button class="go">Save</button></div>
+  </form>
+</dialog>
+<dialog id="gd"><h2>Mee goal</h2>
+  <form id="gform">
+    <label for="gn">Deni kosam?</label><input id="gn" maxlength="30" placeholder="Bike, trip, emergency fund">
+    <label for="ga">Target amount (₹)</label><input id="ga" type="number" min="1" max="1000000000" required>
+    <div class="row"><button type="button" data-close>Cancel</button><button class="go">Save goal</button></div>
+  </form>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY='gullak-v1';
+let S={goalName:'',goal:10000,e:{}};
+let view=new Date(),sel='';
+view.setDate(1);
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function save(){
+  $('serr').textContent='';
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('serr').textContent='Save avvaledu. Phone storage check cheyandi.'}
+}
+const total=()=>Object.values(S.e).reduce((a,b)=>a+b,0);
+function streak(){
+  const d=new Date();let n=0;
+  if(!S.e[key(d)])d.setDate(d.getDate()-1);
+  while(S.e[key(d)]){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+function render(){
+  const t=total(),pct=Math.min(1,t/S.goal),y=view.getFullYear(),m=view.getMonth(),now=key(new Date());
+  $('gname').textContent=S.goalName||'Naa savings goal';
+  $('total').textContent=inr(t);
+  $('left').textContent=t>=S.goal?'Goal complete! Super ga chesaru.':Math.floor(pct*100)+'% of '+inr(S.goal)+'. Inka '+inr(S.goal-t)+' kavali.';
+  $('fill').setAttribute('y',145-123*pct);$('fill').setAttribute('height',123*pct);
+  $('streak').textContent=streak();
+  const pre=key(view).slice(0,8),ms=Object.keys(S.e).filter(k=>k.startsWith(pre)).reduce((a,k)=>a+S.e[k],0);
+  $('month').textContent=inr(ms);
+  $('month').nextSibling.textContent=view.toLocaleString('en-IN',{month:'short'})+' total';
+  $('days').textContent=Object.keys(S.e).length;
+  $('mt').textContent=view.toLocaleString('en-IN',{month:'long',year:'numeric'});
+  const cal=$('cal');cal.textContent='';
+  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(x=>{const s=document.createElement('small');s.textContent=x;cal.append(s)});
+  for(let i=0;i<view.getDay();i++)cal.append(document.createElement('span'));
+  const last=new Date(y,m+1,0).getDate();
+  for(let i=1;i<=last;i++){
+    const k=key(new Date(y,m,i)),v=S.e[k],b=document.createElement('button'),em=document.createElement('em');
+    b.textContent=i;em.textContent=v?(v>=1000?+(v/1000).toFixed(1)+'k':v):'';b.append(em);
+    b.className=(v?'saved ':'')+(k===now?'today':'');
+    b.disabled=k>now;
+    b.setAttribute('aria-label',k+(v?', saved '+inr(v):''));
+    b.onclick=()=>{sel=k;$('edt').textContent=new Date(y,m,i).toLocaleDateString('en-IN',{day:'numeric',month:'long'});$('amt').value=S.e[k]||'';$('del').hidden=!S.e[k];$('ed').showModal()};
+    cal.append(b);
+  }
+}
+function coins(){
+  for(let i=0;i<30;i++){
+    const c=document.createElement('i');c.className='fall';
+    c.style.left=Math.random()*95+'vw';c.style.animationDelay=Math.random()*.6+'s';
+    document.body.append(c);setTimeout(()=>c.remove(),2600);
+  }
+}
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+$('next').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>$('amt').value=(+$('amt').value||0)+ +b.dataset.add);
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('eform').onsubmit=ev=>{
+  ev.preventDefault();
+  const v=Math.round(+$('amt').value),old=S.e[sel]||0;
+  if(v>0)S.e[sel]=v;else delete S.e[sel];
+  $('ed').close();save();render();
+  if(v>old)coins();
+};
+$('del').onclick=()=>{delete S.e[sel];$('ed').close();save();render()};
+$('gbtn').onclick=()=>{$('gn').value=S.goalName;$('ga').value=S.goal;$('gd').showModal()};
+$('gform').onsubmit=ev=>{ev.preventDefault();S.goalName=$('gn').value.trim();S.goal=Math.max(1,+$('ga').value);$('gd').close();save();render()};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(S,d)}catch(e){}
+render();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
